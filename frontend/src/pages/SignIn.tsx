@@ -31,7 +31,7 @@ const SignIn: React.FC = () => {
                     role: data.role,
                 }),
             );
-            navigate('/deals');
+            navigate('/tasks');
         } catch (err: any) {
             setError(err.message);
         }

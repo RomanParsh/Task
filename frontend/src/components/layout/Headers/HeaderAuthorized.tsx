@@ -15,8 +15,8 @@ const HeaderAuthorized: React.FC = () => {
     const location = useLocation();
     const navigate = useNavigate();
     const pageTitle = getPageTitle(location.pathname);
-    const [roles, setRoles] = useState<string[]>([]);
-    
+    const [role, setRole] = useState<string>('');
+
     let userName = 'Пользователь';
     let avatarUrl = '';
     try {
@@ -26,23 +26,19 @@ const HeaderAuthorized: React.FC = () => {
             userName = user.username || user.email || 'Пользователь';
             avatarUrl = user.avatar || `https://ui-avatars.com/api/?name=${encodeURIComponent(userName)}&background=d1d5db&color=fff&size=32`;
         }
-    } catch {}
+    } catch { }
 
     useEffect(() => {
         try {
             const userRaw = localStorage.getItem('user');
             if (userRaw) {
                 const user = JSON.parse(userRaw);
-                if (user.roles) {
-                    setRoles(user.roles);
-                } else if (user.role) {
-                    setRoles([user.role]);
-                }
+                setRole(user.role || 'USER');
             }
-        } catch {}
+        } catch { }
     }, []);
 
-    const hasTeamAccess = roles.includes('ROLE_ADMIN') || roles.includes('ROLE_MODERATOR');
+    const hasTeamAccess = role === 'ADMIN' || role === 'MODERATOR';
 
     const handleLogout = () => {
         localStorage.removeItem('token');
@@ -68,13 +64,14 @@ const HeaderAuthorized: React.FC = () => {
                 >
                     Задачи
                 </Link>
-                
+
                 <Link
                     to="/calendar"
                     className={`text-gray-600 hover:font-bold hover:text-gray-900 transition-all ${location.pathname === '/calendar' ? 'font-bold text-gray-900' : ''}`}
                 >
                     Календарь
                 </Link>
+
             </nav>
             <div className="flex shrink-0 items-center justify-end gap-6">
                 <nav className="flex items-center gap-6 rounded-2xl bg-blue-50 px-6 py-2">

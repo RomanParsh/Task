@@ -7,6 +7,6 @@ import org.springframework.boot.runApplication
 class CrmApplication
 
 fun main(args: Array<String>) {
-    runApplication<CrmApplication>(*args)
+    runApplication<CrmApplication>(*args) 
 
 }

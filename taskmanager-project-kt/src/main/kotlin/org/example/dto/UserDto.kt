@@ -10,7 +10,7 @@ data class UserDto(
     val userId: Long = 0,
     val username: String,
     val email: String,
-    val roles: Set<String>,
+    val role: String,
     val createdAt: LocalDateTime
 ) {
     companion object {
@@ -18,7 +18,7 @@ data class UserDto(
             userId = user.userId,
             username = user.username,
             email = user.email,
-            roles = user.roles.map { it.name }.toSet(),
+            role = user.role.name,
             createdAt = user.createdAt
         )
     }
@@ -37,14 +37,14 @@ data class UserCreateDto(
     @field:Size(min = 8, max = 100, message = "Password must be between 8 and 100 characters")
     val password: String,
 
-    val roles: Set<String> = setOf("USER")
+    val role: String = "USER"
 )
 
 data class UserResponseDto(
     val userId: Long,
     val username: String,
     val email: String,
-    val roles: Set<UserRoleDto>,
+    val role: String,
     val createdAt: LocalDateTime
 ) {
     companion object {
@@ -52,7 +52,7 @@ data class UserResponseDto(
             userId = user.userId,
             username = user.username,
             email = user.email,
-            roles = user.roles.map { UserRoleDto.fromEntity(it) }.toSet(),
+            role = user.role.name,
             createdAt = user.createdAt
             
         )

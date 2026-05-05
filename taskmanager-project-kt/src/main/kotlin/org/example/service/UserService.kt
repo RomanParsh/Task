@@ -30,12 +30,12 @@ class UserService(
             throw DuplicateResourceException("User with username ${request.username} already exists")
         }
 
-        val userRole = findRoles(setOf("USER"))
+        val userRole = findRole("USER")
         val user = User(
             username = request.username,
             email = request.email,
             passwordHash = passwordEncoder.encode(request.password),
-            roles = userRole
+            role = userRole,
         )
 
         return UserResponseDto.fromEntity(userRepository.save(user))
@@ -78,7 +78,7 @@ class UserService(
             username = dto.username,
             email = dto.email,
             passwordHash = passwordEncoder.encode(dto.password),
-            roles = findRoles(dto.roles)
+            role = findRole(dto.role)
         )
 
         return UserResponseDto.fromEntity(userRepository.save(user))
@@ -106,7 +106,7 @@ class UserService(
             username = dto.username ?: existingUser.username,
             email = dto.email ?: existingUser.email,
             passwordHash = dto.password?.let { passwordEncoder.encode(it) } ?: existingUser.passwordHash,
-            roles = dto.roles?.let { findRoles(it) } ?: existingUser.roles
+            role = dto.role?.let { findRole(it) } ?: existingUser.role
         )
 
         return UserResponseDto.fromEntity(userRepository.save(updated))
@@ -120,11 +120,9 @@ class UserService(
         userRepository.deleteById(id)
     }
 
-    private fun findRoles(roleNames: Set<String>): Set<UserRole> {
-        val names = roleNames.ifEmpty { setOf("USER") }
-        return names.map { roleName ->
-            userRoleRepository.findByName(roleName.uppercase())
-                ?: throw ResourceNotFoundException("Role $roleName not found")
-        }.toSet()
+    private fun findRole(roleName: String): UserRole {
+        val name = if (roleName.isBlank()) "USER" else roleName
+        return userRoleRepository.findByName(name.uppercase())
+            ?: throw ResourceNotFoundException("Role $name not found")
     }
 }

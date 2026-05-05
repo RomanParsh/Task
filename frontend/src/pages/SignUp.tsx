@@ -41,7 +41,7 @@ const SignUp: React.FC = () => {
             }
 
             const data = await response.json();
-            
+
             // Сохраняем данные как в логине сразу
             localStorage.setItem('token', data.token);
             localStorage.setItem('jwt', data.token);
@@ -51,7 +51,7 @@ const SignUp: React.FC = () => {
                     userId: data.userId,
                     email: data.email,
                     username: data.username,
-                    roles: data.roles,
+                    role: data.role,
                 }),
             );
             navigate('/tasks');

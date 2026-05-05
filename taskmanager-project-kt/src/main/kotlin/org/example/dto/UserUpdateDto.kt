@@ -10,7 +10,7 @@ data class UserUpdateDto(
     @field:Size(min = 3, max = 100, message = "Username must be between 3 and 100 characters")
     val username: String? = null,
 
-    val roles: Set<String>? = null,
+    val role: String? = null,
 
     @field:Email(message = "Invalid email format")
     val email: String? = null,

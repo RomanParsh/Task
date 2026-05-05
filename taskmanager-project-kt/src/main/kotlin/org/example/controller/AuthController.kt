@@ -4,6 +4,7 @@ import jakarta.validation.Valid
 import org.example.dto.AuthResponse
 import org.example.dto.LoginRequest
 import org.example.dto.RegisterRequest
+import org.example.entity.UserRole
 import org.example.security.CustomUserDetailsService
 import org.example.security.JwtTokenUtil
 import org.example.service.UserService
@@ -39,13 +40,13 @@ class AuthController(
         val user = userService.registerUser(request)
         val userDetails = userDetailsService.loadUserByUsername(user.email)
         val token = jwtTokenUtil.generateToken(userDetails)
-
+        val role = user.role
         val response = AuthResponse(
             token = token,
             userId = user.userId,
             username = user.username,
             email = user.email,
-            roles = user.roles.map { it.name }.toSet()
+            role = user.role
         )
 
         return ResponseEntity.status(HttpStatus.CREATED).body(response)
@@ -73,7 +74,7 @@ class AuthController(
             userId = userEntity.userId,
             username = userEntity.username,
             email = userEntity.email,
-            roles = userEntity.roles.map { it.name }.toSet()
+            role = userEntity.role.name,
         )
 
         return ResponseEntity.ok(response)

@@ -20,9 +20,7 @@ class CustomUserDetailsService(
         val user = userRepository.findByEmailIgnoreCase(email)
             ?: throw UsernameNotFoundException("User not found with email: $email")
         
-        val authorities = user.roles
-            .map { SimpleGrantedAuthority("ROLE_${it.name}") }
-            .ifEmpty { listOf(SimpleGrantedAuthority("ROLE_USER")) }
+        val authorities = listOf(SimpleGrantedAuthority("ROLE_${user.role.name}"))
         
         return User(
             user.email,

@@ -21,7 +21,7 @@ class TaskController(private val taskService: TaskService) {
     @GetMapping
     fun getAllTasks(authentication: Authentication): ResponseEntity<List<TaskResponseDto>> {
         val authorities = authentication.authorities.map { it.authority }
-        val tasks = if (authorities.any { it == "ADMIN" || it == "MODERATOR" }) {
+        val tasks = if (authorities.any { it == "ROLE_ADMIN" || it == "ROLE_MODERATOR" }) {
             taskService.findAll()
         } else {
             taskService.findMyTasks(authentication.name)

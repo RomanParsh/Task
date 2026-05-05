@@ -6,7 +6,7 @@ interface User {
     userId: number;
     username: string;
     email: string;
-    roles: string[];
+    role: string;
     createdAt: string;
 }
 
@@ -17,12 +17,13 @@ const Users: React.FC = () => {
     const [currentUserRoles, setCurrentUserRoles] = useState<string[]>([]);
     const [editingUserId, setEditingUserId] = useState<number | null>(null);
     const [selectedRole, setSelectedRole] = useState<string>('');
+    const [currentPage, setCurrentPage] = useState<number>(1);
 
     useEffect(() => {
         const userRaw = localStorage.getItem('user');
         if (userRaw) {
             const user = JSON.parse(userRaw);
-            setCurrentUserRoles(user.roles || [user.role] || []);
+            setCurrentUserRoles(user.role ? [user.role] : []);
         }
         fetchUsers();
     }, []);
@@ -52,13 +53,7 @@ const Users: React.FC = () => {
 
     const handleEditRole = (user: User) => {
         setEditingUserId(user.userId);
-        setSelectedRole(
-            user.roles.includes('ADMIN')
-                ? 'ADMIN'
-                : user.roles.includes('MODERATOR')
-                  ? 'MODERATOR'
-                  : 'USER',
-        );
+        setSelectedRole(user.role);
     };
 
     const handleSaveRole = async (userId: number) => {
@@ -67,7 +62,7 @@ const Users: React.FC = () => {
                 `http://localhost:8080/users/${userId}`,
                 {
                     method: 'PUT',
-                    body: JSON.stringify({ roles: [selectedRole] }),
+                    body: JSON.stringify({ role: selectedRole }),
                 },
             );
 
@@ -110,6 +105,10 @@ const Users: React.FC = () => {
         setEditingUserId(null);
         setSelectedRole('');
     };
+
+    const usersPerPage = 40;
+    const totalPages = Math.ceil(users.length / usersPerPage);
+    const paginatedUsers = users.slice((currentPage - 1) * usersPerPage, currentPage * usersPerPage);
 
     return (
         <div className="min-h-screen bg-gray-50">
@@ -159,7 +158,7 @@ const Users: React.FC = () => {
                                 </tr>
                             </thead>
                             <tbody className="divide-y divide-gray-100">
-                                {users.map((u) => (
+                                {paginatedUsers.map((u) => (
                                     <tr
                                         key={u.userId}
                                         className="transition-colors hover:bg-gray-50/50"
@@ -197,27 +196,18 @@ const Users: React.FC = () => {
                                                 </select>
                                             ) : (
                                                 <span
-                                                    className={`rounded-full px-3 py-1 text-xs font-semibold whitespace-nowrap ${
-                                                        u.roles.includes(
-                                                            'ADMIN',
-                                                        )
-                                                            ? 'bg-purple-100 text-purple-800'
-                                                            : u.roles.includes(
-                                                                    'MODERATOR',
-                                                                )
-                                                              ? 'bg-blue-100 text-blue-800'
-                                                              : 'bg-gray-100 text-gray-800'
-                                                    }`}
+                                                    className={`rounded-full px-3 py-1 text-xs font-semibold whitespace-nowrap ${u.role === 'ADMIN'
+                                                        ? 'bg-purple-100 text-purple-800'
+                                                        : u.role === 'MODERATOR'
+                                                            ? 'bg-blue-100 text-blue-800'
+                                                            : 'bg-gray-100 text-gray-800'
+                                                        }`}
                                                 >
-                                                    {u.roles.includes(
-                                                        'ADMIN',
-                                                    )
+                                                    {u.role === 'ADMIN'
                                                         ? 'АДМИНИСТРАТОР'
-                                                        : u.roles.includes(
-                                                                'MODERATOR',
-                                                            )
-                                                          ? 'МОДЕРАТОР'
-                                                          : 'ПОЛЬЗОВАТЕЛЬ'}
+                                                        : u.role === 'MODERATOR'
+                                                            ? 'МОДЕРАТОР'
+                                                            : 'ПОЛЬЗОВАТЕЛЬ'}
                                                 </span>
                                             )}
                                         </td>
@@ -283,6 +273,28 @@ const Users: React.FC = () => {
                                 ))}
                             </tbody>
                         </table>
+
+                        {totalPages > 1 && (
+                            <div className="flex justify-center items-center gap-2 p-6 border-t border-gray-100 bg-gray-50/50">
+                                <button
+                                    onClick={() => setCurrentPage(p => Math.max(1, p - 1))}
+                                    disabled={currentPage === 1}
+                                    className="px-4 py-2 border border-gray-300 rounded-lg text-sm font-medium text-gray-700 bg-white hover:bg-gray-50 disabled:opacity-50 disabled:cursor-not-allowed transition-colors"
+                                >
+                                    Назад
+                                </button>
+                                <span className="text-sm font-medium text-gray-600 px-4">
+                                    Страница {currentPage} из {totalPages}
+                                </span>
+                                <button
+                                    onClick={() => setCurrentPage(p => Math.min(totalPages, p + 1))}
+                                    disabled={currentPage === totalPages}
+                                    className="px-4 py-2 border border-gray-300 rounded-lg text-sm font-medium text-gray-700 bg-white hover:bg-gray-50 disabled:opacity-50 disabled:cursor-not-allowed transition-colors"
+                                >
+                                    Вперед
+                                </button>
+                            </div>
+                        )}
                     </div>
                 )}
             </main>

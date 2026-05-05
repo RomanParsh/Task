@@ -8,8 +8,10 @@ data class UserRole(
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     @Column(name = "role_id")
-    val roleId: Long = 0,
+    val roleId: Long = 3,
     
     @Column(nullable = false, length = 100)
-    val name: String = ""
+    val name: String = "USER",
+
+
 )

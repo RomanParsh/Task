@@ -42,5 +42,5 @@ data class AuthResponse(
     val userId: Long? = null,
     val username: String,
     val email: String,
-    val roles: Set<String>
+    val role: String
 )

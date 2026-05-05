@@ -23,13 +23,9 @@ data class User(
     @Column(name = "created_at", nullable = false)
     val createdAt: LocalDateTime = LocalDateTime.now(),
 
-    @ManyToMany(fetch = FetchType.EAGER)
-    @JoinTable(
-        name = "user_roles",
-        joinColumns = [JoinColumn(name = "user_id")],
-        inverseJoinColumns = [JoinColumn(name = "role_id")]
-    )
-    val roles: Set<UserRole> = emptySet(),
+    @ManyToOne(fetch = FetchType.EAGER)
+    @JoinColumn(name = "role_id", nullable = false)
+    val role: UserRole = UserRole(),
 
     @OneToMany(mappedBy = "createdBy", cascade = [CascadeType.ALL])
     val createdTasks: List<Task> = listOf(),
