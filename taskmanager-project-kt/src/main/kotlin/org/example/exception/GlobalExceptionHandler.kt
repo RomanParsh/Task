@@ -11,7 +11,7 @@ import org.springframework.web.context.request.WebRequest
 
 @RestControllerAdvice
 class GlobalExceptionHandler {
-    
+
     @ExceptionHandler(ResourceNotFoundException::class)
     fun handleResourceNotFound(
         ex: ResourceNotFoundException,
@@ -24,7 +24,7 @@ class GlobalExceptionHandler {
         )
         return ResponseEntity.status(HttpStatus.NOT_FOUND).body(error)
     }
-    
+
     @ExceptionHandler(ValidationException::class)
     fun handleValidationException(
         ex: ValidationException,
@@ -37,7 +37,7 @@ class GlobalExceptionHandler {
         )
         return ResponseEntity.badRequest().body(error)
     }
-    
+
     @ExceptionHandler(DuplicateResourceException::class)
     fun handleDuplicateResource(
         ex: DuplicateResourceException,
@@ -50,7 +50,7 @@ class GlobalExceptionHandler {
         )
         return ResponseEntity.status(HttpStatus.CONFLICT).body(error)
     }
-    
+
     @ExceptionHandler(BadCredentialsException::class)
     fun handleBadCredentials(
         ex: BadCredentialsException,
@@ -63,7 +63,7 @@ class GlobalExceptionHandler {
         )
         return ResponseEntity.status(HttpStatus.UNAUTHORIZED).body(error)
     }
-    
+
     @ExceptionHandler(UsernameNotFoundException::class)
     fun handleUsernameNotFound(
         ex: UsernameNotFoundException,
@@ -76,14 +76,14 @@ class GlobalExceptionHandler {
         )
         return ResponseEntity.status(HttpStatus.UNAUTHORIZED).body(error)
     }
-    
+
     @ExceptionHandler(MethodArgumentNotValidException::class)
     fun handleMethodArgumentNotValid(
         ex: MethodArgumentNotValidException,
         request: WebRequest
     ): ResponseEntity<ErrorResponse> {
-        val errors = ex.bindingResult.fieldErrors.map { 
-            "${it.field}: ${it.defaultMessage}" 
+        val errors = ex.bindingResult.fieldErrors.map {
+            "${it.field}: ${it.defaultMessage}"
         }
         val error = ErrorResponse(
             status = HttpStatus.BAD_REQUEST.value(),
@@ -93,7 +93,7 @@ class GlobalExceptionHandler {
         )
         return ResponseEntity.badRequest().body(error)
     }
-    
+
     @ExceptionHandler(IllegalArgumentException::class)
     fun handleIllegalArgument(
         ex: IllegalArgumentException,
@@ -106,7 +106,7 @@ class GlobalExceptionHandler {
         )
         return ResponseEntity.badRequest().body(error)
     }
-    
+
     @ExceptionHandler(Exception::class)
     fun handleGlobalException(
         ex: Exception,
@@ -119,5 +119,19 @@ class GlobalExceptionHandler {
             path = request.getDescription(false).removePrefix("uri=")
         )
         return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR).body(error)
+    }
+
+    @ExceptionHandler(AccessDeniedException::class)
+    fun handleAccessDeniedException(
+        ex: AccessDeniedException,
+        request: WebRequest
+    ): ResponseEntity<ErrorResponse> {
+        val error = ErrorResponse(
+            status = HttpStatus.FORBIDDEN.value(),
+            message = ex.message ?: "Invalid argument",
+            path = request.getDescription(false).removePrefix("uri=")
+        )
+        return ResponseEntity.badRequest().body(error)
+
     }
 }

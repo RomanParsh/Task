@@ -35,4 +35,8 @@ data class User(
 
     @OneToMany(mappedBy = "user", cascade = [CascadeType.ALL])
     val comments: List<Comment> = listOf()
-)
+) {
+//    override fun toString(): String {
+//        return "User(userId=$userId, username='$username', email='$email', createdAt=$createdAt, role=$role, )"
+//    }
+}

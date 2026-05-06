@@ -19,8 +19,8 @@ class RequestLoggingFilter : OncePerRequestFilter() {
     ) {
         val startTime = System.currentTimeMillis()
         
-        log.info("Incoming Request: {} {} | Client IP: {}", 
-            request.method, request.requestURI, request.remoteAddr)
+//        log.info("Incoming Request: {} {} | Client IP: {}", 
+//            request.method, request.requestURI, request.remoteAddr)
 
         try {
             filterChain.doFilter(request, response)

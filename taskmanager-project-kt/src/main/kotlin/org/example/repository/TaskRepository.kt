@@ -5,6 +5,9 @@ import org.example.entity.TaskStatus
 import org.springframework.data.jpa.repository.JpaRepository
 import org.springframework.stereotype.Repository
 import java.time.LocalDateTime
+import mu.KotlinLogging
+
+private val log = KotlinLogging.logger {}
 
 @Repository
 interface TaskRepository : JpaRepository<Task, Long> {
@@ -13,5 +16,6 @@ interface TaskRepository : JpaRepository<Task, Long> {
     fun findByStatus(status: TaskStatus): List<Task>
     fun findByDeadlineBefore(date: LocalDateTime): List<Task>
     fun findByAssignedToUserIdAndStatus(userId: Long, status: TaskStatus): List<Task>
+    
 }
 

@@ -1,6 +1,8 @@
 package org.example.controller
 
 import jakarta.validation.Valid
+import lombok.extern.java.Log
+import lombok.extern.slf4j.Slf4j
 import org.example.dto.AuthResponse
 import org.example.dto.LoginRequest
 import org.example.dto.RegisterRequest
@@ -15,6 +17,11 @@ import org.springframework.security.authentication.UsernamePasswordAuthenticatio
 import org.springframework.security.core.Authentication
 import org.springframework.security.core.userdetails.UserDetails
 import org.springframework.web.bind.annotation.*
+import mu.KotlinLogging
+import kotlin.math.log
+
+private val log = KotlinLogging.logger {}
+
 
 /**
  * REST контроллер для аутентификации и авторизации.
@@ -23,6 +30,7 @@ import org.springframework.web.bind.annotation.*
  * - Регистрации пользователей
  * - Входа (получение JWT токена)
  */
+@Slf4j
 @RestController
 @RequestMapping("/auth")
 class AuthController(
@@ -48,8 +56,11 @@ class AuthController(
             email = user.email,
             role = user.role
         )
+        
+        log.info { "Successfully registered user with email ${user.email} with id ${user.userId}" }
+        
+        return ResponseEntity.status(HttpStatus.CREATED).body(response);
 
-        return ResponseEntity.status(HttpStatus.CREATED).body(response)
     }
 
     /**
@@ -76,7 +87,9 @@ class AuthController(
             email = userEntity.email,
             role = userEntity.role.name,
         )
-
+        
+        log.info { "User ${response.userId} successfully logged in" }
+        
         return ResponseEntity.ok(response)
     }
 
@@ -91,6 +104,8 @@ class AuthController(
 
         val isValid = jwtTokenUtil.validateToken(token, userDetails)
 
+        log.info { "User $username is valid" };
+        
         return ResponseEntity.ok(mapOf(
             "valid" to isValid,
             "username" to username

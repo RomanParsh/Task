@@ -16,7 +16,10 @@ import org.example.repository.TaskRepository
 import org.example.repository.UserRepository
 import org.springframework.stereotype.Service
 import org.springframework.transaction.annotation.Transactional
+import mu.KotlinLogging
 import java.time.LocalDateTime
+
+private val log = KotlinLogging.logger {}
 
 @Service
 @Transactional
@@ -27,20 +30,31 @@ class TaskService(
 ) {
 
     @Transactional(readOnly = true)
-    fun findAll(): List<TaskResponseDto> = taskRepository.findAll().map { TaskResponseDto.fromEntity(it) }
+    fun findAll(): List<TaskResponseDto> {
+        val tasks = taskRepository.findAll().map { TaskResponseDto.fromEntity(it) }
+        log.info { "Fetched all tasks (count=${tasks.size})" }
+        return tasks
+    }
 
     @Transactional(readOnly = true)
-    fun findById(id: Long): TaskResponseDto = TaskResponseDto.fromEntity(findEntityById(id))
+    fun findById(id: Long): TaskResponseDto {
+        val task = TaskResponseDto.fromEntity(findEntityById(id))
+        log.info { "Fetched task $id" }
+        return task
+    }
 
     @Transactional(readOnly = true)
     fun findMyTasks(userEmail: String): List<TaskResponseDto> {
         val user = userRepository.findByEmailIgnoreCase(userEmail)
             ?: throw ResourceNotFoundException("User with email $userEmail not found")
-        return taskRepository.findByAssignedToUserId(user.userId).map { TaskResponseDto.fromEntity(it) }
+        val tasks = taskRepository.findByAssignedToUserId(user.userId).map { TaskResponseDto.fromEntity(it) }
+        log.info { "Fetched tasks for user ${user.userId} (count=${tasks.size})" }
+        return tasks
     }
 
     @Transactional
     fun create(dto: TaskCreateDto, creatorEmail: String): TaskResponseDto {
+        log.info { "Creating task by user $creatorEmail" }
         val creator = userRepository.findByEmailIgnoreCase(creatorEmail)
             ?: throw ResourceNotFoundException("User with email $creatorEmail not found")
 
@@ -57,11 +71,14 @@ class TaskService(
             createdBy = creator
         )
 
-        return TaskResponseDto.fromEntity(taskRepository.save(task))
+        val created = TaskResponseDto.fromEntity(taskRepository.save(task))
+        log.info { "Created task ${created.taskId} by user ${creator.userId}" }
+        return created
     }
 
     @Transactional
     fun updateByManager(id: Long, dto: TaskUpdateDto): TaskResponseDto {
+        log.info { "Manager updating task $id" }
         val existingTask = findEntityById(id)
         val now = LocalDateTime.now()
 
@@ -88,11 +105,14 @@ class TaskService(
             }
         )
 
-        return TaskResponseDto.fromEntity(taskRepository.save(updatedTask))
+        val updated = TaskResponseDto.fromEntity(taskRepository.save(updatedTask))
+        log.info { "Updated task $id by manager" }
+        return updated
     }
 
     @Transactional
     fun updateStatusByAssignee(id: Long, userEmail: String, status: TaskStatus): TaskResponseDto {
+        log.info { "Assignee $userEmail updating status for task $id" }
         val task = findEntityById(id)
         val currentUser = userRepository.findByEmailIgnoreCase(userEmail)
             ?: throw ResourceNotFoundException("User with email $userEmail not found")
@@ -115,16 +135,21 @@ class TaskService(
             }
         )
 
-        return TaskResponseDto.fromEntity(taskRepository.save(updated))
+        val updatedTask = TaskResponseDto.fromEntity(taskRepository.save(updated))
+        log.info { "Assignee ${currentUser.userId} updated task $id to status $status" }
+        return updatedTask
     }
 
     @Transactional
     fun assignTask(taskId: Long, dto: AssignTaskDto): TaskResponseDto {
+        log.info { "Assigning task $taskId to user ${dto.assignedToId}" }
         val task = findEntityById(taskId)
         val assignee = userRepository.findById(dto.assignedToId)
             .orElseThrow { ResourceNotFoundException("User with id ${dto.assignedToId} not found") }
 
-        return TaskResponseDto.fromEntity(taskRepository.save(task.copy(assignedTo = assignee)))
+        val updated = TaskResponseDto.fromEntity(taskRepository.save(task.copy(assignedTo = assignee)))
+        log.info { "Assigned task $taskId to user ${assignee.userId}" }
+        return updated
     }
 
     @Transactional
@@ -133,10 +158,12 @@ class TaskService(
             throw ResourceNotFoundException("Task with id $id not found")
         }
         taskRepository.deleteById(id)
+        log.info { "Deleted task $id" }
     }
 
     @Transactional
     fun addComment(taskId: Long, userEmail: String, dto: AddCommentDto): CommentResponseDto {
+        log.info { "Adding comment to task $taskId by user $userEmail" }
         val task = findEntityById(taskId)
         val user = userRepository.findByEmailIgnoreCase(userEmail)
             ?: throw ResourceNotFoundException("User with email $userEmail not found")
@@ -148,6 +175,7 @@ class TaskService(
                 task = task
             )
         )
+        log.info { "Added comment ${saved.commentId} to task $taskId by user ${user.userId}" }
         return CommentResponseDto.fromEntity(saved)
     }
 
@@ -156,10 +184,14 @@ class TaskService(
         if (!taskRepository.existsById(taskId)) {
             throw ResourceNotFoundException("Task with id $taskId not found")
         }
-        return commentRepository.findByTaskTaskIdOrderByCreatedAtAsc(taskId).map { CommentResponseDto.fromEntity(it) }
+        val comments = commentRepository.findByTaskTaskIdOrderByCreatedAtAsc(taskId)
+            .map { CommentResponseDto.fromEntity(it) }
+        log.info { "Fetched comments for task $taskId (count=${comments.size})" }
+        return comments
     }
 
     private fun findEntityById(id: Long): Task {
+        log.info { "Loading task entity $id" }
         return taskRepository.findById(id)
             .orElseThrow { ResourceNotFoundException("Task with id $id not found") }
     }

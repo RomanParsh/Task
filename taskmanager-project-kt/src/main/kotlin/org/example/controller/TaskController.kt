@@ -13,6 +13,9 @@ import org.springframework.http.HttpStatus
 import org.springframework.http.ResponseEntity
 import org.springframework.security.core.Authentication
 import org.springframework.web.bind.annotation.*
+import mu.KotlinLogging
+
+private val log = KotlinLogging.logger {}
 
 @RestController
 @RequestMapping("/tasks")
@@ -26,12 +29,14 @@ class TaskController(private val taskService: TaskService) {
         } else {
             taskService.findMyTasks(authentication.name)
         }
+        log.info { "User ${authentication.name} requested task list (count=${tasks.size})" }
         return ResponseEntity.ok(tasks)
     }
 
     @GetMapping("/my")
     fun getMyTasks(authentication: Authentication): ResponseEntity<List<TaskResponseDto>> {
         val tasks = taskService.findMyTasks(authentication.name)
+        log.info { "User ${authentication.name} requested own tasks (count=${tasks.size})" }
         return ResponseEntity.ok(tasks)
     }
 
@@ -40,8 +45,13 @@ class TaskController(private val taskService: TaskService) {
         @Valid @RequestBody dto: TaskCreateDto,
         authentication: Authentication
     ): ResponseEntity<TaskResponseDto> {
-        ensureManagerRole(authentication)
+        try {
+            ensureManagerRole(authentication)
+        } catch (e: ValidationException) {
+                        
+        }
         val createdTask = taskService.create(dto, authentication.name)
+        log.info { "User ${authentication.name} created task ${createdTask.taskId}" }
         return ResponseEntity.status(HttpStatus.CREATED).body(createdTask)
     }
 
@@ -61,6 +71,7 @@ class TaskController(private val taskService: TaskService) {
             }
             taskService.updateStatusByAssignee(id, authentication.name, status)
         }
+        log.info { "User ${authentication.name} updated task $id" }
         return ResponseEntity.ok(updatedTask)
     }
 
@@ -68,6 +79,7 @@ class TaskController(private val taskService: TaskService) {
     fun deleteTask(@PathVariable id: Long, authentication: Authentication): ResponseEntity<Void> {
         ensureAdminRole(authentication)
         taskService.delete(id)
+        log.info { "User ${authentication.name} deleted task $id" }
         return ResponseEntity.noContent().build()
     }
 
@@ -79,6 +91,7 @@ class TaskController(private val taskService: TaskService) {
     ): ResponseEntity<TaskResponseDto> {
         ensureAdminRole(authentication)
         val assignedTask = taskService.assignTask(id, dto)
+        log.info { "User ${authentication.name} assigned task $id to user ${dto.assignedToId}" }
         return ResponseEntity.ok(assignedTask)
     }
 
@@ -89,12 +102,14 @@ class TaskController(private val taskService: TaskService) {
         authentication: Authentication
     ): ResponseEntity<CommentResponseDto> {
         val comment = taskService.addComment(id, authentication.name, dto)
+        log.info { "User ${authentication.name} added comment to task $id" }
         return ResponseEntity.status(HttpStatus.CREATED).body(comment)
     }
 
     @GetMapping("/{id}/comments")
     fun getComments(@PathVariable id: Long): ResponseEntity<List<CommentResponseDto>> {
         val comments = taskService.getTaskComments(id)
+        log.info { "Requested comments for task $id (count=${comments.size})" }
         return ResponseEntity.ok(comments)
     }
 

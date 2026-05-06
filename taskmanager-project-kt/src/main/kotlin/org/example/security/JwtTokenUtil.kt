@@ -36,10 +36,10 @@ class JwtTokenUtil {
         claims["roles"] = userDetails.authorities.map { it.authority }
         
         return Jwts.builder()
-            .setClaims(claims)
-            .setSubject(userDetails.username)
-            .setIssuedAt(Date())
-            .setExpiration(Date(System.currentTimeMillis() + expiration))
+            .claims(claims)
+            .subject(userDetails.username)
+            .issuedAt(Date())
+            .expiration(Date(System.currentTimeMillis() + expiration))
             .signWith(key, SignatureAlgorithm.HS256)
             .compact()
     }

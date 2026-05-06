@@ -34,11 +34,20 @@ dependencies {
     implementation("com.fasterxml.jackson.module:jackson-module-kotlin")
     implementation("org.jetbrains.kotlin:kotlin-reflect")
     
+    //Kotlin logging
+    implementation("io.github.microutils:kotlin-logging-jvm:3.0.5")
+
     // PostgreSQL
     runtimeOnly("org.postgresql:postgresql")
     
     // H2
     runtimeOnly("com.h2database:h2")
+    
+    //Lombok
+    compileOnly("org.projectlombok:lombok")
+    annotationProcessor("org.projectlombok:lombok")
+    
+    
     
     // Test
     testImplementation(kotlin("test"))
