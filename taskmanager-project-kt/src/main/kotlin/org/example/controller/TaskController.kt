@@ -14,6 +14,9 @@ import org.springframework.http.ResponseEntity
 import org.springframework.security.core.Authentication
 import org.springframework.web.bind.annotation.*
 import mu.KotlinLogging
+import org.hibernate.query.Page
+import org.springframework.data.domain.Pageable
+import org.springframework.security.access.prepost.PreAuthorize
 
 private val log = KotlinLogging.logger {}
 
@@ -21,15 +24,11 @@ private val log = KotlinLogging.logger {}
 @RequestMapping("/tasks")
 class TaskController(private val taskService: TaskService) {
 
-    @GetMapping
-    fun getAllTasks(authentication: Authentication): ResponseEntity<List<TaskResponseDto>> {
-        val authorities = authentication.authorities.map { it.authority }
-        val tasks = if (authorities.any { it == "ROLE_ADMIN" || it == "ROLE_MODERATOR" }) {
-            taskService.findAll()
-        } else {
-            taskService.findMyTasks(authentication.name)
-        }
-        log.info { "User ${authentication.name} requested task list (count=${tasks.size})" }
+    @GetMapping("/all")
+    @PreAuthorize("hasRole('ADMIN', 'MODERATOR')")
+    fun getAllTasks(pageable: Pageable): Page<TaskResponseDto> {
+        var tasks = taskService.findAll(pageable)
+        log.debug { "User ${user.name} requested task list (count=${tasks.size})" }
         return ResponseEntity.ok(tasks)
     }
 
@@ -48,7 +47,7 @@ class TaskController(private val taskService: TaskService) {
         try {
             ensureManagerRole(authentication)
         } catch (e: ValidationException) {
-                        
+
         }
         val createdTask = taskService.create(dto, authentication.name)
         log.info { "User ${authentication.name} created task ${createdTask.taskId}" }
