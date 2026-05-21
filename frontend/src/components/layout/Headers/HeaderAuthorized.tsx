@@ -6,6 +6,7 @@ const getPageTitle = (pathname: string): string => {
         '/tasks': 'задачи',
         '/calendar': 'календарь',
         '/users': 'команда',
+        '/analytics': 'аналитика',
         '/profile': 'профиль',
     };
     return routes[pathname] || 'главная';
@@ -81,6 +82,14 @@ const HeaderAuthorized: React.FC = () => {
                             className={`text-gray-600 hover:font-bold hover:text-gray-900 transition-all ${location.pathname === '/users' ? 'font-bold text-gray-900' : ''}`}
                         >
                             Команда
+                        </Link>
+                    )}
+                    {hasTeamAccess && (
+                        <Link
+                            to="/analytics"
+                            className={`text-gray-600 hover:font-bold hover:text-gray-900 transition-all ${location.pathname === '/analytics' ? 'font-bold text-gray-900' : ''}`}
+                        >
+                            Аналитика
                         </Link>
                     )}
                     <Link
